@@ -51,7 +51,7 @@ dependencies = [
   "networkx>=3.4.2",
   "packaging>=23.2",
   "requests>=2.31.0",
-  "rgi-toolkit @ git+https://github.com/cddlab/rgi_toolkit.git",
+  "rgi-toolkit @ git+https://github.com/cddlab/rgi_toolkit.git@v1.0.0",
 ]
 
 [project.optional-dependencies]
