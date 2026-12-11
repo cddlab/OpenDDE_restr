@@ -102,7 +102,8 @@ uv run --no-project --python .venv opendde pred \
 ```
 
 No RGI-specific CLI flag is required. Omitting `restraints_config` preserves
-the upstream sampling path.
+the upstream sampling path unless a ligand sets `conformer_restraints: true`;
+that opt-in alone enables the default conformer restraints.
 
 OpenDDE's native Training-Free Guidance remains available with
 `--use_tfg_guidance true`. When both systems are enabled, each step applies
