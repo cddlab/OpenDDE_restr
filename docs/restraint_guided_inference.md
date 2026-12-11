@@ -84,7 +84,7 @@ per-chain, 1-based token ordinal.
 
 The complete schema, selection DSL, activation windows, reference restraints,
 and custom-expression vocabulary are documented in the
-[`rgi_toolkit` configuration reference](https://github.com/cddlab/rgi_toolkit/blob/main/doc/config.md).
+[`rgi_toolkit` configuration reference](https://github.com/cddlab/rgi_toolkit/blob/main/docs/config.md).
 
 ## Run
 
