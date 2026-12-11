@@ -7,6 +7,7 @@ import time
 from contextlib import contextmanager, nullcontext
 from typing import Any, Callable, Optional
 
+import numpy as np
 import torch
 import torch.distributed as dist
 import torch.nn as nn
@@ -180,6 +181,17 @@ def _offload_prediction_tree_to_cpu(value: Any) -> Any:
     if isinstance(value, tuple):
         return tuple(_offload_prediction_tree_to_cpu(item) for item in value)
     return value
+
+
+def _ligand_conformer_optin(atom_array) -> bool:
+    """True if a ligand atom opts into conformer restraints (no rgi_toolkit import)."""
+    if (
+        atom_array is None
+        or "conformer_restraints" not in atom_array.get_annotation_categories()
+    ):
+        return False
+    ligand = np.char.lower(np.asarray(atom_array.mol_type).astype(str)) == "ligand"
+    return bool((atom_array.conformer_restraints & ligand).any())
 
 
 def update_input_feature_dict(input_feature_dict: dict[str, Any]) -> dict[str, Any]:
@@ -1222,7 +1234,10 @@ class OpenDDE(nn.Module):
                 rollout_seed = int(rollout_seed)
             combined_restraints = None
             restraints_config = input_feature_dict.get("restraints_config")
-            if restraints_config:
+            # A ligand opt-in alone applies the default conformer restraints.
+            if restraints_config or _ligand_conformer_optin(
+                input_feature_dict.get("atom_array")
+            ):
                 from rgi_toolkit.combined import CombinedRestraints
                 from rgi_toolkit.opendde.adapter import OpenDDEAdapter
 
@@ -1232,6 +1247,8 @@ class OpenDDE(nn.Module):
                     nbatch=N_sample,
                     config=restraints_config,
                 )
+                if not combined_restraints.is_active():
+                    combined_restraints = None
             return (
                 sample_pair_z_spec,
                 sample_pair_z,
